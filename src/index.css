@@ -4,10 +4,7 @@
 @plugin "flowbite/plugin";
 @source "../node_modules/flowbite";
 
-/* ------------------------------------------------------------------ */
-/*  Design tokens – one palette for the whole app                      */
-/*  Use: bg-brand-600, text-ink, border-line, bg-canvas, ...           */
-/* ------------------------------------------------------------------ */
+
 @theme {
   /* Brand (indigo) */
   --color-brand-50: #f1f0fe;
@@ -22,12 +19,10 @@
   --color-brand-900: #1e1b4b;
   --color-brand-950: #141234;
 
-  /* Accent (coral – used sparingly for highlights) */
   --color-accent-400: #ff9a82;
   --color-accent-500: #ff7a5c;
   --color-accent-600: #f0603f;
 
-  /* Neutrals (slightly tinted towards the brand hue) */
   --color-ink: #1e1b4b;
   --color-ink-soft: #3a3758;
   --color-muted: #5c5a7a;
@@ -60,7 +55,6 @@
     color: var(--color-brand-900);
   }
 
-  /* Smooth colour changes everywhere by default (hover / focus / active) */
   a,
   button,
   input,
@@ -95,7 +89,6 @@
   }
 }
 
-/* Soft entrance for pages / dropdowns / modals */
 @keyframes fade-up {
   from {
     opacity: 0;
