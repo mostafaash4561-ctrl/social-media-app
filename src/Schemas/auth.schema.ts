@@ -1,6 +1,6 @@
 import * as zod from "zod";
 
-export const RegisterSchema = zod
+export const registerSchema = zod
   .object({
     name: zod
       .string()
@@ -44,11 +44,11 @@ export const RegisterSchema = zod
     },
   );
 
-export type RegisterSchemaType = zod.infer<typeof RegisterSchema>;
+export type RegisterSchemaType = zod.infer<typeof registerSchema>;
 
 ////////////////////////////////////////////////////////////////////////////////////////
 
-export const LoginSchema = zod.object({
+export const loginSchema = zod.object({
   email: zod
     .email()
     .nonempty("Email is Required")
@@ -63,11 +63,11 @@ export const LoginSchema = zod.object({
     ),
 });
 
-export type LoginSchemaType = zod.infer<typeof LoginSchema>;
+export type LoginSchemaType = zod.infer<typeof loginSchema>;
 
 ////////////////////////////////////////////////////////////////////////////////////////
 
-export const ChangePasswordSchema = zod
+export const changePasswordSchema = zod
   .object({
     password: zod.string().nonempty("Current Password is Required"),
     newPassword: zod
@@ -88,4 +88,4 @@ export const ChangePasswordSchema = zod
     error: "New Password Must Be Different From The Current One",
   });
 
-export type ChangePasswordSchemaType = zod.infer<typeof ChangePasswordSchema>;
+export type ChangePasswordSchemaType = zod.infer<typeof changePasswordSchema>;

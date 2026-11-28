@@ -9,7 +9,7 @@ import { getErrorMessage } from "../../Logic/getErrorMessage";
 import { fetchSuggestions } from "../../Logic/suggestions";
 import type { SuggestedUser } from "../../Types/User.type";
 
-const LIMIT = 20;
+const limit = 20;
 
 export default function Suggestions() {
   const [search, setSearch] = useState("");
@@ -26,9 +26,9 @@ export default function Suggestions() {
   } = useInfiniteQuery({
     queryKey: ["friendSuggestions", "all"],
     initialPageParam: 1,
-    queryFn: ({ pageParam }) => fetchSuggestions(pageParam, LIMIT),
+    queryFn: ({ pageParam }) => fetchSuggestions(pageParam, limit),
     getNextPageParam: (lastPage, allPages) => {
-      if (lastPage.length < LIMIT) return undefined;
+      if (lastPage.length < limit) return undefined;
       const earlier = new Set(
         allPages.slice(0, -1).flatMap((p) => p.map((u) => u._id)),
       );

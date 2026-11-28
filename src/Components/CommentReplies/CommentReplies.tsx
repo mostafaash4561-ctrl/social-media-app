@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
 import { useForm } from "react-hook-form";
 import { FiSend } from "react-icons/fi";
 import { ImSpinner8 } from "react-icons/im";
@@ -8,9 +7,9 @@ import withReactContent from "sweetalert2-react-content";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
 import type { Comment as CommentType } from "../../Types/Post.type";
 import Comment from "../Comment/Comment";
+import api from "../../Logic/api";
 
-const MySwal = withReactContent(Swal);
-const API = "https://route-posts.routemisr.com";
+const mySwal = withReactContent(Swal);
 
 export function ReplyForm({
   postId,
@@ -29,16 +28,11 @@ export function ReplyForm({
   });
 
   const { mutate, isPending } = useMutation({
-    mutationFn: (formData: FormData) =>
-      axios.post(
-        `${API}/posts/${postId}/comments/${commentId}/replies`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("userToken")}`,
-          },
-        },
-      ),
+  mutationFn: (formData: FormData) =>
+  api.post(
+    `/posts/${postId}/comments/${commentId}/replies`,
+    formData,
+  ),
     onSuccess: () => {
       query.invalidateQueries({ queryKey: ["getCommentReplies"] });
       query.invalidateQueries({ queryKey: ["getPostComments"] });
@@ -48,7 +42,7 @@ export function ReplyForm({
       onDone();
     },
     onError: (err) => {
-      MySwal.fire({
+      mySwal.fire({
         icon: "error",
         title: "Error",
         text: getErrorMessage(err),
@@ -115,12 +109,8 @@ export function useCommentReplies(
   const result = useQuery({
     queryKey: ["getCommentReplies", postId, commentId],
     enabled,
-    queryFn: () =>
-      axios.get(`${API}/posts/${postId}/comments/${commentId}/replies`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("userToken")}`,
-        },
-      }),
+   queryFn: () =>
+  api.get(`/posts/${postId}/comments/${commentId}/replies`),
   });
 
   const payload = result.data?.data?.data;

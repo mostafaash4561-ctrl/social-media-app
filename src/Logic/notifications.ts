@@ -1,8 +1,8 @@
-import axios, { type AxiosResponse } from "axios";
-import { API_URL, authConfig } from "./suggestions";
+import type { AxiosResponse } from "axios";
+import api from "./api";
 
-export const NOTIFICATIONS_KEY = ["notifications"] as const;
-export const UNREAD_KEY = ["notificationsUnread"] as const;
+export const notificationsKey = ["notifications"] as const;
+export const unreadKey = ["notificationsUnread"] as const;
 
 export type NotificationKind =
   | "like"
@@ -144,24 +144,19 @@ export function extractUnreadCount(res: AxiosResponse): number {
 }
 
 export function fetchNotifications(page: number, limit: number) {
-  return axios.get(`${API_URL}/notifications`, {
+  return api.get("/notifications", {
     params: { page, limit },
-    ...authConfig(),
   });
 }
 
 export function fetchUnreadCount() {
-  return axios.get(`${API_URL}/notifications/unread-count`, authConfig());
+  return api.get("/notifications/unread-count");
 }
 
 export function markNotificationRead(id: string) {
-  return axios.patch(
-    `${API_URL}/notifications/${id}/read`,
-    null,
-    authConfig(),
-  );
+  return api.patch(`/notifications/${id}/read`, null);
 }
 
 export function markAllNotificationsRead() {
-  return axios.patch(`${API_URL}/notifications/read-all`, null, authConfig());
+  return api.patch("/notifications/read-all", null);
 }

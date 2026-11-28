@@ -1,14 +1,17 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
+import { AuthContext } from "../../Context/AuthContext/AuthContext";
 
 export default function AuthProtectedRoute({
   children,
 }: {
   children: ReactNode;
 }) {
-  if (!localStorage.getItem("userToken")) {
-    return <>{children}</>;
-  } else {
-    return <Navigate to={"/home"} />;
+  const { userLogin } = useContext(AuthContext);
+
+  if (userLogin) {
+    return <Navigate to="/" replace />;
   }
+
+  return <>{children}</>;
 }

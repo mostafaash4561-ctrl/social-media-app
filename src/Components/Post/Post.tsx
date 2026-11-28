@@ -19,11 +19,11 @@ import SharedPostPreview from "../SharedPostPreview/SharedPostPreview";
 import LikesModal from "../LikesModal/LikesModal";
 import UserLink from "../UserLink/UserLink";
 import { AuthContext } from "./../../Context/AuthContext/AuthContext";
-import axios from "axios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import withReactContent from "sweetalert2-react-content";
 import Swal from "sweetalert2";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
+import api from "../../Logic/api";
 
 const itemCls =
   "flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-200";
@@ -37,7 +37,7 @@ export default function Post({
   post: PostType;
   isPostDetails: boolean;
 }) {
-  const MySwal = withReactContent(Swal);
+  const mySwal = withReactContent(Swal);
 
   const {
     body,
@@ -88,13 +88,7 @@ export default function Post({
   const query = useQueryClient();
   const navigate = useNavigate();
 
-  const API = "https://route-posts.routemisr.com/posts";
-
-  const authConfig = () => ({
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("userToken")}`,
-    },
-  });
+ 
 
   function refreshPosts() {
     return Promise.all([
@@ -104,58 +98,58 @@ export default function Post({
   }
 
   function showError(err: unknown) {
-    MySwal.fire({ icon: "error", title: "Error", text: getErrorMessage(err) });
+    mySwal.fire({ icon: "error", title: "Error", text: getErrorMessage(err) });
   }
 
-  const { mutate } = useMutation({
-    mutationFn: () => axios.delete(`${API}/${_id}`, authConfig()),
-    onSuccess: () => {
-      MySwal.fire({
-        title: "Post deleted successfully",
-        icon: "success",
-        draggable: true,
-      });
-      if (isPostDetails) navigate("/home");
-      query.invalidateQueries({ queryKey: ["getAllPosts"] });
-    },
-    onError: showError,
-  });
+ const { mutate } = useMutation({
+  mutationFn: () => api.delete(`/posts/${_id}`),
+  onSuccess: () => {
+    mySwal.fire({
+      title: "Post deleted successfully",
+      icon: "success",
+      draggable: true,
+    });
+    if (isPostDetails) navigate("/home");
+    query.invalidateQueries({ queryKey: ["getAllPosts"] });
+  },
+  onError: showError,
+});
 
   const { mutate: mutateSavePost } = useMutation({
-    mutationFn: () => axios.put(`${API}/${_id}/bookmark`, null, authConfig()),
-    onSuccess: () => {
-      MySwal.fire({
-        title: bookmarked
-          ? "Removed from saved posts"
-          : "Post saved successfully",
-        icon: "success",
-        draggable: true,
-      });
-      return refreshPosts();
-    },
-    onError: showError,
-  });
+  mutationFn: () => api.put(`/posts/${_id}/bookmark`, null),
+  onSuccess: () => {
+    mySwal.fire({
+      title: bookmarked
+        ? "Removed from saved posts"
+        : "Post saved successfully",
+      icon: "success",
+      draggable: true,
+    });
+    return refreshPosts();
+  },
+  onError: showError,
+});
 
   const { mutate: mutateShare } = useMutation({
-    mutationFn: () => axios.post(`${API}/${_id}/share`, {}, authConfig()),
-    onSuccess: () => {
-      MySwal.fire({
-        title: "Post shared successfully",
-        icon: "success",
-        draggable: true,
-      });
-      return refreshPosts();
-    },
-    onError: showError,
-  });
+  mutationFn: () => api.post(`/posts/${_id}/share`, {}),
+  onSuccess: () => {
+    mySwal.fire({
+      title: "Post shared successfully",
+      icon: "success",
+      draggable: true,
+    });
+    return refreshPosts();
+  },
+  onError: showError,
+});
 
-  const { mutate: mutateLike } = useMutation({
-    mutationFn: () => axios.put(`${API}/${_id}/like`, null, authConfig()),
-    onMutate: () => setLikeOverride(!liked),
-    onSuccess: () => refreshPosts(),
-    onError: showError,
-    onSettled: () => setLikeOverride(null),
-  });
+const { mutate: mutateLike } = useMutation({
+  mutationFn: () => api.put(`/posts/${_id}/like`, null),
+  onMutate: () => setLikeOverride(!liked),
+  onSuccess: () => refreshPosts(),
+  onError: showError,
+  onSettled: () => setLikeOverride(null),
+});
 
   return (
     <article className="mx-auto w-full max-w-4xl overflow-hidden rounded-3xl border border-line-soft bg-white font-sans text-ink shadow-sm my-5 transition-shadow duration-300 hover:shadow-md">

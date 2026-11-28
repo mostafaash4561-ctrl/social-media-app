@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
 import { useId, useState } from "react";
 import { FiImage } from "react-icons/fi";
 import { ImSpinner8 } from "react-icons/im";
@@ -7,11 +6,11 @@ import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import useImagePicker from "../../Hooks/useImagePicker";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
-import { API_URL, authConfig } from "../../Logic/suggestions";
+import api from "../../Logic/api";
 import type { PostType } from "../../Types/Post.type";
 import ImagePreview from "../ImagePreview/ImagePreview";
 
-const MySwal = withReactContent(Swal);
+const mySwal = withReactContent(Swal);
 
 export default function PostEditForm({
   post,
@@ -34,10 +33,10 @@ export default function PostEditForm({
   const previewSrc = newImage?.url ?? currentImage;
 
   const { mutate, isPending } = useMutation({
-    mutationFn: (formData: FormData) =>
-      axios.put(`${API_URL}/posts/${post._id}`, formData, authConfig()),
+ mutationFn: (formData: FormData) =>
+  api.put(`/posts/${post._id}`, formData),
     onSuccess: async () => {
-      MySwal.fire({
+      mySwal.fire({
         title: "Post updated successfully",
         icon: "success",
         draggable: true,
@@ -49,7 +48,7 @@ export default function PostEditForm({
       onDone();
     },
     onError: (err) => {
-      MySwal.fire({ icon: "error", title: "Error", text: getErrorMessage(err) });
+      mySwal.fire({ icon: "error", title: "Error", text: getErrorMessage(err) });
     },
   });
 
@@ -64,7 +63,7 @@ export default function PostEditForm({
     }
 
     if (!body && !previewSrc) {
-      MySwal.fire({
+      mySwal.fire({
         icon: "warning",
         title: "A post can't be empty",
         text: "Write something or keep a photo.",

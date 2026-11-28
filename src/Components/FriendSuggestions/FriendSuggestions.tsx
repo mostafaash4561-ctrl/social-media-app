@@ -7,8 +7,8 @@ import { getErrorMessage } from "../../Logic/getErrorMessage";
 import { fetchSuggestions } from "../../Logic/suggestions";
 import SuggestedUserRow from "../SuggestedUserRow/SuggestedUserRow";
 
-const SHOWN = 5;
-const FETCH_LIMIT = 20;
+const shownCount = 5;
+const fetchLimit = 20;
 
 export default function FriendSuggestions() {
   const [open, setOpen] = useState(false);
@@ -26,7 +26,7 @@ export default function FriendSuggestions() {
     refetch,
   } = useQuery({
     queryKey: ["friendSuggestions", "card"],
-    queryFn: () => fetchSuggestions(1, FETCH_LIMIT),
+    queryFn: () => fetchSuggestions(1, fetchLimit),
   });
 
   const term = search.trim().toLowerCase();
@@ -37,9 +37,9 @@ export default function FriendSuggestions() {
           u.username?.toLowerCase().includes(term),
       )
     : users;
-  const shown = term ? filtered : filtered.slice(0, SHOWN);
+  const shown = term ? filtered : filtered.slice(0, shownCount);
   const showViewMore =
-    !term && (filtered.length > SHOWN || filtered.length >= FETCH_LIMIT);
+    !term && (filtered.length > shownCount || filtered.length >= fetchLimit);
 
   return (
     <section

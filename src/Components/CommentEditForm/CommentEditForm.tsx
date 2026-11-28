@@ -1,14 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
 import { useId, useState } from "react";
 import { ImSpinner8 } from "react-icons/im";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
-import { API_URL, authConfig } from "../../Logic/suggestions";
 import type { Comment as CommentType } from "../../Types/Post.type";
+import api from "../../Logic/api";
 
-const MySwal = withReactContent(Swal);
+const mySwal = withReactContent(Swal);
 
 export default function CommentEditForm({
   comment,
@@ -24,14 +23,10 @@ export default function CommentEditForm({
   const [text, setText] = useState(comment.content ?? "");
 
   const { mutate, isPending } = useMutation({
-    mutationFn: (content: string) =>
-      axios.put(
-        `${API_URL}/posts/${postId}/comments/${comment._id}`,
-        { content },
-        authConfig(),
-      ),
+   mutationFn: (content: string) =>
+  api.put(`/posts/${postId}/comments/${comment._id}`, { content }),
     onSuccess: async () => {
-      MySwal.fire({
+      mySwal.fire({
         title: "Comment updated successfully",
         icon: "success",
         draggable: true,
@@ -45,7 +40,7 @@ export default function CommentEditForm({
       onDone();
     },
     onError: (err) => {
-      MySwal.fire({ icon: "error", title: "Error", text: getErrorMessage(err) });
+      mySwal.fire({ icon: "error", title: "Error", text: getErrorMessage(err) });
     },
   });
 
@@ -57,7 +52,7 @@ export default function CommentEditForm({
       return;
     }
     if (!content && !comment.image) {
-      MySwal.fire({
+      mySwal.fire({
         icon: "warning",
         title: "A comment can't be empty",
       });

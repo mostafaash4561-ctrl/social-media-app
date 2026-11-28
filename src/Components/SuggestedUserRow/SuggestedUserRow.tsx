@@ -1,15 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
 import { useState } from "react";
 import { ImSpinner8 } from "react-icons/im";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
-import { API_URL, authConfig } from "../../Logic/suggestions";
+import api from "../../Logic/api";
 import type { SuggestedUser } from "../../Types/User.type";
 import UserLink from "../UserLink/UserLink";
 
-const MySwal = withReactContent(Swal);
+const mySwal = withReactContent(Swal);
 const compact = new Intl.NumberFormat("en", { notation: "compact" });
 
 function Avatar({ user }: { user: SuggestedUser }) {
@@ -46,11 +45,11 @@ export default function SuggestedUserRow({
   const query = useQueryClient();
 
   const { mutate, isPending } = useMutation({
-    mutationFn: () =>
-      axios.put(`${API_URL}/users/${user._id}/follow`, null, authConfig()),
+ mutationFn: () =>
+  api.put(`/users/${user._id}/follow`, null),
     onSuccess: () => {
       setFollowing((prev) => !prev);
-      MySwal.fire({
+      mySwal.fire({
         title: following
           ? `You unfollowed ${user.name}`
           : `You're now following ${user.name}`,
@@ -60,7 +59,7 @@ export default function SuggestedUserRow({
       query.invalidateQueries({ queryKey: ["getAllPosts"] });
     },
     onError: (err) => {
-      MySwal.fire({
+      mySwal.fire({
         icon: "error",
         title: "Error",
         text: getErrorMessage(err),

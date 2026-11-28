@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
 import { useContext } from "react";
 import { Helmet } from "react-helmet";
 import { Navigate, useLocation, useParams } from "react-router-dom";
@@ -10,12 +9,13 @@ import ProfileCard from "../../Components/ProfileCard/ProfileCard";
 import { AuthContext } from "../../Context/AuthContext/AuthContext";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
 import { extractPosts } from "../../Logic/posts";
-import { API_URL, authConfig } from "../../Logic/suggestions";
+import api from "../../Logic/api";
 import type { PostType } from "../../Types/Post.type";
 import type { PublicUser } from "../../Types/userProfile";
+import axios from "axios";
 
-const PAGE_SIZE = 40;
-const SCAN_PAGES = 5;
+const pageSize = 40;
+const scanPages = 5;
 
 
 function isMissing(err: unknown) {
@@ -29,7 +29,7 @@ function isMissing(err: unknown) {
 
 async function fetchPublicProfile(id: string): Promise<PublicUser | null> {
   try {
-    const res = await axios.get(`${API_URL}/users/${id}/profile`, authConfig());
+    const res = await api.get(`/users/${id}/profile`);
     const data = res.data?.data;
     const user = data?.user ?? data;
     return user?._id ? (user as PublicUser) : null;
@@ -44,9 +44,8 @@ async function fetchUserPosts(
   id: string,
 ): Promise<{ posts: PostType[]; partial: boolean }> {
   try {
-    const res = await axios.get(`${API_URL}/users/${id}/posts`, {
-      params: { limit: PAGE_SIZE },
-      ...authConfig(),
+    const res = await api.get(`/users/${id}/posts`, {
+      params: { limit: pageSize },
     });
     return { posts: extractPosts(res), partial: false };
   } catch (err) {
@@ -54,18 +53,20 @@ async function fetchUserPosts(
   }
 
   const found: PostType[] = [];
-  for (let page = 1; page <= SCAN_PAGES; page++) {
-    const res = await axios.get(`${API_URL}/posts`, {
-      params: { page, limit: PAGE_SIZE },
-      ...authConfig(),
+
+  for (let page = 1; page <= scanPages; page++) {
+    const res = await api.get("/posts", {
+      params: { page, limit: pageSize },
     });
+
     const list = extractPosts(res);
     found.push(...list.filter((p) => p.user?._id === id));
-    if (list.length < PAGE_SIZE) break;
+
+    if (list.length < pageSize) break;
   }
+
   return { posts: found, partial: true };
 }
-
 type RouteState = { user?: PublicUser } | null;
 
 export default function UserProfile() {

@@ -6,34 +6,30 @@ import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import withReactContent from "sweetalert2-react-content";
 import Swal from "sweetalert2";
-import axios from "axios";
 import { ImSpinner8 } from "react-icons/im";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
-import { DEFAULT_AVATAR } from "../../Logic/defaults";
+import { defaultAvatar } from "../../Logic/defaults";
 import useMyProfile from "../../Hooks/useMyProfile";
 import UserLink from "../UserLink/UserLink";
+import api from "../../Logic/api";
 
 export default function PostCreation() {
-  const MySwal = withReactContent(Swal);
+  const mySwal = withReactContent(Swal);
   const uid = useId();
   const imageId = `${uid}-post-image`;
   const { image, inputRef, onChange, clear } = useImagePicker();
   const { data: profile } = useMyProfile();
 
-  function createPost(formData: FormData) {
-    return axios.post(`https://route-posts.routemisr.com/posts`, formData, {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("userToken")}`,
-      },
-    });
-  }
+function createPost(formData: FormData) {
+  return api.post("/posts", formData);
+}
 
   const query = useQueryClient();
 
   const { isPending, mutate } = useMutation({
     mutationFn: createPost,
     onSuccess: () => {
-      MySwal.fire({
+      mySwal.fire({
         title: "Post created Successfully",
         icon: "success",
         draggable: true,
@@ -45,7 +41,7 @@ export default function PostCreation() {
       clear();
     },
     onError: (err) => {
-      MySwal.fire({
+      mySwal.fire({
         icon: "error",
         title: "Error",
         text: getErrorMessage(err),
@@ -86,11 +82,11 @@ export default function PostCreation() {
           <header className="flex items-center gap-3 p-5 pb-3">
             <UserLink user={profile} label="Your profile" className="shrink-0">
               <img
-                src={profile?.photo || DEFAULT_AVATAR}
+                src={profile?.photo || defaultAvatar}
                 alt={profile?.name ? `${profile.name}'s photo` : "Your photo"}
                 onError={(e) => {
-                  if (e.currentTarget.src !== DEFAULT_AVATAR) {
-                    e.currentTarget.src = DEFAULT_AVATAR;
+                  if (e.currentTarget.src !== defaultAvatar) {
+                    e.currentTarget.src = defaultAvatar;
                   }
                 }}
                 className="h-12 w-12 rounded-full bg-brand-900 object-cover"

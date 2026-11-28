@@ -1,4 +1,3 @@
-import axios from "axios";
 import { useEffect } from "react";
 import Loader from "../../Components/Loader/Loader";
 import Swal from "sweetalert2";
@@ -9,19 +8,16 @@ import BackToHome from "../../Components/BackToHome/BackToHome";
 import Post from "../../Components/Post/Post";
 import { Helmet } from "react-helmet";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
+import api from "../../Logic/api";
 
-const MySwal = withReactContent(Swal);
+const mySwal = withReactContent(Swal);
 
 export default function PostDetails() {
   const { id } = useParams();
 
-  function getPostDetails() {
-    return axios.get(`https://route-posts.routemisr.com/posts/${id}`, {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("userToken")}`,
-      },
-    });
-  }
+function getPostDetails() {
+  return api.get(`/posts/${id}`);
+}
 
   const { data, isLoading, error, isError } = useQuery({
     queryKey: ["getPostDetails", id],
@@ -30,7 +26,7 @@ export default function PostDetails() {
 
   useEffect(() => {
     if (isError) {
-      MySwal.fire({
+      mySwal.fire({
         icon: "error",
         title: "Error",
         text: getErrorMessage(error),

@@ -1,14 +1,14 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import axios from "axios";
 import { useEffect, useRef } from "react";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import type { Comment as CommentType } from "../../Types/Post.type";
 import Comment from "../Comment/Comment";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
+import api from "../../Logic/api";
 
-const MySwal = withReactContent(Swal);
-const LIMIT = 20;
+const mySwal = withReactContent(Swal);
+const limit = 20;
 
 export default function PostComments({ postId }: { postId: string }) {
   const loaderRef = useRef<HTMLDivElement | null>(null);
@@ -24,16 +24,13 @@ export default function PostComments({ postId }: { postId: string }) {
   } = useInfiniteQuery({
     queryKey: ["getPostComments", postId],
     initialPageParam: 1,
-    queryFn: ({ pageParam }) =>
-      axios.get(`https://route-posts.routemisr.com/posts/${postId}/comments`, {
-        params: { page: pageParam, limit: LIMIT },
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("userToken")}`,
-        },
-      }),
+queryFn: ({ pageParam }) =>
+  api.get(`/posts/${postId}/comments`, {
+    params: { page: pageParam, limit: limit },
+  }),
     getNextPageParam: (lastPage, allPages) => {
       const last: CommentType[] = lastPage.data?.data?.comments ?? [];
-      if (last.length < LIMIT) return undefined;
+      if (last.length < limit) return undefined;
 
       const prevIds = new Set(
         allPages
@@ -66,7 +63,7 @@ export default function PostComments({ postId }: { postId: string }) {
 
   useEffect(() => {
     if (isError) {
-      MySwal.fire({
+      mySwal.fire({
         icon: "error",
         title: "Error",
         text: getErrorMessage(error),

@@ -1,17 +1,17 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import axios, { type AxiosResponse } from "axios";
+import type { AxiosResponse } from "axios";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { FaHeart } from "react-icons/fa";
 import { FiX } from "react-icons/fi";
 import { ImSpinner8 } from "react-icons/im";
 import useLockBodyScroll from "../../Hooks/useLockBodyScroll";
-import { DEFAULT_AVATAR } from "../../Logic/defaults";
+import { defaultAvatar } from "../../Logic/defaults";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
-import { API_URL, authConfig } from "../../Logic/suggestions";
+import api from "../../Logic/api";
 import UserLink from "../UserLink/UserLink";
 
-const LIMIT = 20;
+const limit = 20;
 
 type LikeUser = {
   _id: string;
@@ -52,14 +52,13 @@ export default function LikesModal({
   } = useInfiniteQuery({
     queryKey: ["postLikes", postId],
     initialPageParam: 1,
-    queryFn: ({ pageParam }) =>
-      axios.get(`${API_URL}/posts/${postId}/likes`, {
-        params: { page: pageParam, limit: LIMIT },
-        ...authConfig(),
-      }),
+queryFn: ({ pageParam }) =>
+  api.get(`/posts/${postId}/likes`, {
+    params: { page: pageParam, limit: limit },
+  }),
     getNextPageParam: (lastPage, allPages) => {
       const last = extractLikeUsers(lastPage);
-      if (last.length < LIMIT) return undefined;
+      if (last.length < limit) return undefined;
       const earlier = new Set(
         allPages.slice(0, -1).flatMap((p) => extractLikeUsers(p).map((u) => u._id)),
       );
@@ -142,7 +141,7 @@ export default function LikesModal({
                     className="flex items-center gap-3 rounded-xl p-2 transition hover:bg-brand-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-200"
                   >
                     <img
-                      src={u.photo || DEFAULT_AVATAR}
+                      src={u.photo || defaultAvatar}
                       alt=""
                       className="h-11 w-11 shrink-0 rounded-full bg-brand-900 object-cover"
                     />

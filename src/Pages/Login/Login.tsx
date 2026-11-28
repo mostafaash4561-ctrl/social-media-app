@@ -8,11 +8,11 @@ import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
 import { AuthContext } from "../../Context/AuthContext/AuthContext";
-import { LoginSchema, type LoginSchemaType } from "../../Schemas/auth.schema";
+import { loginSchema, type LoginSchemaType } from "../../Schemas/auth.schema";
 import { Helmet } from "react-helmet";
 import AuthSwitch from "../../Components/AuthSwitch/AuthSwitch";
 import PasswordInput from "../../Components/PasswordInput/PasswordInput";
-const MySwal = withReactContent(Swal);
+const mySwal = withReactContent(Swal);
 
 export default function Login() {
   const navigate = useNavigate();
@@ -24,7 +24,7 @@ export default function Login() {
       email: "",
       password: "",
     },
-    resolver: zodResolver(LoginSchema),
+    resolver: zodResolver(loginSchema),
     mode: "onChange",
   });
 
@@ -37,7 +37,7 @@ export default function Login() {
       .then((res) => {
         const response = res.data.message;
         if (res.data.success) {
-          MySwal.fire({
+          mySwal.fire({
             title: response,
             icon: "success",
             draggable: true,
@@ -49,7 +49,7 @@ export default function Login() {
         }
       })
       .catch((err) => {
-        MySwal.fire({
+        mySwal.fire({
           icon: "error",
           title: "Error",
           text: getErrorMessage(err),

@@ -7,7 +7,7 @@ import withReactContent from "sweetalert2-react-content";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
 import { useState } from "react";
 import {
-  RegisterSchema,
+  registerSchema,
   type RegisterSchemaType,
 } from "../../Schemas/auth.schema";
 import { ImSpinner8 } from "react-icons/im";
@@ -15,7 +15,7 @@ import { Helmet } from "react-helmet";
 import AuthSwitch from "../../Components/AuthSwitch/AuthSwitch";
 import PasswordInput from "../../Components/PasswordInput/PasswordInput";
 
-const MySwal = withReactContent(Swal);
+const mySwal = withReactContent(Swal);
 
 export default function Register() {
   const navigate = useNavigate();
@@ -29,7 +29,7 @@ export default function Register() {
       password: "",
       rePassword: "",
     },
-    resolver: zodResolver(RegisterSchema),
+    resolver: zodResolver(registerSchema),
     mode: "onChange",
   });
 
@@ -41,7 +41,7 @@ export default function Register() {
       .post(`https://route-posts.routemisr.com/users/signup`, values)
       .then((res) => {
         if (res.data.success) {
-          MySwal.fire({
+          mySwal.fire({
             title: "Account created Successfully",
             icon: "success",
             draggable: true,
@@ -50,7 +50,7 @@ export default function Register() {
         }
       })
       .catch((err) => {
-        MySwal.fire({
+        mySwal.fire({
           icon: "error",
           title: "Error",
           text: getErrorMessage(err),

@@ -2,7 +2,7 @@ import type { IconType } from "react-icons";
 import { FiBookmark, FiFileText, FiHome, FiUsers } from "react-icons/fi";
 import { Link, useSearchParams } from "react-router-dom";
 import {
-  HOME_TABS,
+  homeTabs,
   parseTab,
   tabPath,
   type HomeTab,
@@ -25,7 +25,7 @@ export default function SidebarNav() {
       className="my-5 rounded-3xl border border-line-soft bg-white p-3 font-sans text-ink shadow-sm"
     >
       <ul className="grid grid-cols-2 gap-2 xl:grid-cols-1 xl:gap-1">
-        {HOME_TABS.map(({ id, label }) => {
+        {homeTabs.map(({ id, label }) => {
           const Icon = icons[id];
           const active = id === current;
           return (

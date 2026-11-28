@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
 import { useContext, useState } from "react";
 import { FiUserCheck, FiUserPlus } from "react-icons/fi";
 import { ImSpinner8 } from "react-icons/im";
@@ -8,10 +7,10 @@ import withReactContent from "sweetalert2-react-content";
 import { AuthContext } from "../../Context/AuthContext/AuthContext";
 import useMyProfile from "../../Hooks/useMyProfile";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
-import { API_URL, authConfig } from "../../Logic/suggestions";
 import type { PublicUser } from "../../Types/userProfile";
+import api from "../../Logic/api";
 
-const MySwal = withReactContent(Swal);
+const mySwal = withReactContent(Swal);
 
 export default function FollowButton({
   user,
@@ -33,11 +32,11 @@ export default function FollowButton({
   const following = override ?? serverFollowing;
 
   const { mutate, isPending } = useMutation({
-    mutationFn: () =>
-      axios.put(`${API_URL}/users/${user._id}/follow`, null, authConfig()),
+   mutationFn: () =>
+  api.put(`/users/${user._id}/follow`, null),
     onSuccess: async () => {
       setOverride(!following);
-      MySwal.fire({
+      mySwal.fire({
         title: following
           ? `You unfollowed ${user.name}`
           : `You're now following ${user.name}`,
@@ -53,7 +52,7 @@ export default function FollowButton({
       setOverride(null);
     },
     onError: (err) => {
-      MySwal.fire({ icon: "error", title: "Error", text: getErrorMessage(err) });
+      mySwal.fire({ icon: "error", title: "Error", text: getErrorMessage(err) });
     },
   });
 

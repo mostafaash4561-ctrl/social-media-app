@@ -21,7 +21,7 @@ import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import Loader from "../../Components/Loader/Loader";
 import useUnreadCount from "../../Hooks/useUnreadCount";
-import { DEFAULT_AVATAR } from "../../Logic/defaults";
+import { defaultAvatar } from "../../Logic/defaults";
 import { formatDate } from "../../Logic/formateDate";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
 import {
@@ -29,16 +29,16 @@ import {
   fetchNotifications,
   markAllNotificationsRead,
   markNotificationRead,
-  NOTIFICATIONS_KEY,
-  UNREAD_KEY,
+  notificationsKey,
+  unreadKey,
   type AppNotification,
   type NotificationKind,
 } from "../../Logic/notifications";
 
-const MySwal = withReactContent(Swal);
-const LIMIT = 20;
+const mySwal = withReactContent(Swal);
+const limit = 20;
 
-const KIND_ICON: Record<NotificationKind, { icon: IconType; tone: string }> = {
+const kindIcon: Record<NotificationKind, { icon: IconType; tone: string }> = {
   like: { icon: FiHeart, tone: "bg-red-500" },
   comment: { icon: FiMessageCircle, tone: "bg-brand-600" },
   reply: { icon: FiMessageCircle, tone: "bg-brand-600" },
@@ -49,7 +49,7 @@ const KIND_ICON: Record<NotificationKind, { icon: IconType; tone: string }> = {
 };
 
 function showError(err: unknown) {
-  MySwal.fire({ icon: "error", title: "Error", text: getErrorMessage(err) });
+  mySwal.fire({ icon: "error", title: "Error", text: getErrorMessage(err) });
 }
 
 function NotificationRow({
@@ -65,7 +65,7 @@ function NotificationRow({
 }) {
   const { id, kind, isRead, actorName, actorPhoto, text, createdAt } =
     notification;
-  const { icon: Icon, tone } = KIND_ICON[kind];
+  const { icon: Icon, tone } = kindIcon[kind];
 
   return (
     <li
@@ -80,7 +80,7 @@ function NotificationRow({
       >
         <span className="relative shrink-0">
           <img
-            src={actorPhoto || DEFAULT_AVATAR}
+            src={actorPhoto || defaultAvatar}
             alt=""
             className="h-12 w-12 rounded-full bg-brand-900 object-cover"
           />
@@ -142,12 +142,12 @@ export default function Notifications() {
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: NOTIFICATIONS_KEY,
+    queryKey: notificationsKey,
     initialPageParam: 1,
-    queryFn: ({ pageParam }) => fetchNotifications(pageParam, LIMIT),
+    queryFn: ({ pageParam }) => fetchNotifications(pageParam, limit),
     getNextPageParam: (lastPage, allPages) => {
       const last = extractNotifications(lastPage);
-      if (last.length < LIMIT) return undefined;
+      if (last.length < limit) return undefined;
       const earlier = new Set(
         allPages.slice(0, -1).flatMap((p) => extractNotifications(p).map((n) => n.id)),
       );
@@ -158,8 +158,8 @@ export default function Notifications() {
 
   function refresh() {
     return Promise.all([
-      query.invalidateQueries({ queryKey: NOTIFICATIONS_KEY }),
-      query.invalidateQueries({ queryKey: UNREAD_KEY }),
+      query.invalidateQueries({ queryKey: notificationsKey }),
+      query.invalidateQueries({ queryKey: unreadKey }),
     ]);
   }
 

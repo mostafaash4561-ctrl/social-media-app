@@ -1,15 +1,14 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import axios from "axios";
 import { useEffect, useRef } from "react";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
 import type { HomeTab } from "../../Logic/homeTabs";
 import { extractPosts } from "../../Logic/posts";
-import { API_URL, authConfig } from "../../Logic/suggestions";
+import api from "../../Logic/api";
 import type { PostType } from "../../Types/Post.type";
 import Loader from "../Loader/Loader";
 import Post from "../Post/Post";
 
-const LIMIT = 40;
+const limit = 40;
 
 type Source = {
   url: string;
@@ -18,25 +17,25 @@ type Source = {
   empty: string;
 };
 
-const SOURCES: Record<HomeTab, Source> = {
+const sources: Record<HomeTab, Source> = {
   feed: {
-    url: `${API_URL}/posts/feed`,
+    url: "/posts/feed",
     params: { only: "following" },
     empty: "No posts yet. Follow people to see their posts here.",
   },
   "my-posts": {
-    url: `${API_URL}/posts/feed`,
+    url: "/posts/feed",
     params: { only: "me" },
     title: "My posts",
     empty: "You haven't posted anything yet.",
   },
   community: {
-    url: `${API_URL}/posts`,
+    url: "/posts",
     title: "Community",
     empty: "No posts in the community yet.",
   },
   saved: {
-    url: `${API_URL}/users/bookmarks`,
+    url: "/users/bookmarks",
     title: "Saved posts",
     empty: "You haven't saved any posts yet.",
   },
@@ -49,7 +48,7 @@ export default function PostsList({
   tab: HomeTab;
   showTitle?: boolean;
 }) {
-  const source = SOURCES[tab];
+  const source = sources[tab];
   const loaderRef = useRef<HTMLDivElement | null>(null);
 
   const {
@@ -64,14 +63,13 @@ export default function PostsList({
   } = useInfiniteQuery({
     queryKey: ["getAllPosts", tab],
     initialPageParam: 1,
-    queryFn: ({ pageParam }) =>
-      axios.get(source.url, {
-        params: { ...source.params, page: pageParam, limit: LIMIT },
-        ...authConfig(),
-      }),
+   queryFn: ({ pageParam }) =>
+  api.get(source.url, {
+    params: { ...source.params, page: pageParam, limit: limit },
+  }),
     getNextPageParam: (lastPage, allPages) => {
       const last = extractPosts(lastPage);
-      if (last.length < LIMIT) return undefined;
+      if (last.length < limit) return undefined;
       const earlier = new Set(
         allPages.slice(0, -1).flatMap((p) => extractPosts(p).map((x) => x._id)),
       );

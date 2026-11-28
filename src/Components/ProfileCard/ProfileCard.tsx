@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
 import { useId } from "react";
 import type { IconType } from "react-icons";
 import {
@@ -13,19 +12,19 @@ import {
 import { ImSpinner8 } from "react-icons/im";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
-import { DEFAULT_AVATAR } from "../../Logic/defaults";
+import { defaultAvatar } from "../../Logic/defaults";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
-import { API_URL, authConfig } from "../../Logic/suggestions";
+import api from "../../Logic/api";
 import type { PublicUser } from "../../Types/userProfile";
 import FollowButton from "../FollowButton/FollowButton";
 import ViewableImage from "../ImageLightbox/ViewableImage";
 
-const MySwal = withReactContent(Swal);
+const mySwal = withReactContent(Swal);
 
 type UploadKind = "photo" | "cover";
 
 
-const UPLOADS: Record<
+const uploads: Record<
   UploadKind,
   { path: string; field: string; success: string }
 > = {
@@ -43,23 +42,23 @@ const UPLOADS: Record<
 
 function useUploadImage(kind: UploadKind) {
   const query = useQueryClient();
-  const { path, field, success } = UPLOADS[kind];
+  const { path, field, success } = uploads[kind];
 
   return useMutation({
-    mutationFn: (file: File) => {
-      const formData = new FormData();
-      formData.append(field, file);
-      return axios.put(`${API_URL}${path}`, formData, authConfig());
-    },
+  mutationFn: (file: File) => {
+  const formData = new FormData();
+  formData.append(field, file);
+  return api.put(path, formData);
+},
     onSuccess: async () => {
-      MySwal.fire({ title: success, icon: "success", draggable: true });
+      mySwal.fire({ title: success, icon: "success", draggable: true });
       await Promise.all([
         query.invalidateQueries({ queryKey: ["getMyProfile"] }),
         query.invalidateQueries({ queryKey: ["getAllPosts"] }),
       ]);
     },
     onError: (err) => {
-      MySwal.fire({ icon: "error", title: "Error", text: getErrorMessage(err) });
+      mySwal.fire({ icon: "error", title: "Error", text: getErrorMessage(err) });
     },
   });
 }
@@ -207,7 +206,7 @@ export default function ProfileCard({
           {/* Profile photo overlapping the cover */}
           <div className="relative -mt-16 shrink-0 sm:-mt-20">
             <ViewableImage
-              src={user.photo || DEFAULT_AVATAR}
+              src={user.photo || defaultAvatar}
               alt="Profile photo"
               className="h-32 w-32 cursor-pointer rounded-full border-4 border-white bg-brand-900 object-cover shadow-md sm:h-36 sm:w-36"
             />

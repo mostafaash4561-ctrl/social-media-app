@@ -2,12 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import {
   extractUnreadCount,
   fetchUnreadCount,
-  UNREAD_KEY,
+  unreadKey,
 } from "../Logic/notifications";
 
 export default function useUnreadCount(enabled: boolean) {
   return useQuery({
-    queryKey: UNREAD_KEY,
+    queryKey: unreadKey,
     queryFn: fetchUnreadCount,
     select: extractUnreadCount,
     enabled,

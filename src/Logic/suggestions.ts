@@ -1,15 +1,7 @@
-import axios from "axios";
 import type { SuggestedUser } from "../Types/User.type";
+import api from "./api";
 
-export const API_URL = "https://route-posts.routemisr.com";
 
-export function authConfig() {
-  return {
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("userToken")}`,
-    },
-  };
-}
 
 function followersOf(raw: Record<string, unknown>): number | undefined {
   const value = raw.followersCount ?? raw.followers_count ?? raw.followers;
@@ -22,10 +14,9 @@ export async function fetchSuggestions(
   page: number,
   limit: number,
 ): Promise<SuggestedUser[]> {
-  const res = await axios.get(`${API_URL}/users/suggestions`, {
-    params: { page, limit },
-    ...authConfig(),
-  });
+const res = await api.get("/users/suggestions", {
+  params: { page, limit },
+});
 
   const payload = res.data?.data ?? res.data;
   const list =

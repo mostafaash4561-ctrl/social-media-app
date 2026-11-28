@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
 import { useId } from "react";
 import { useForm } from "react-hook-form";
 import { FiImage, FiSend } from "react-icons/fi";
@@ -9,8 +8,9 @@ import { ImSpinner8 } from "react-icons/im";
 import useImagePicker from "../../Hooks/useImagePicker";
 import ImagePreview from "../ImagePreview/ImagePreview";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
+import api from "../../Logic/api";
 
-const MySwal = withReactContent(Swal);
+const mySwal = withReactContent(Swal);
 export default function CommentCreation({
   postId,
   queryKey,
@@ -34,22 +34,14 @@ export default function CommentCreation({
 
   const { image, inputRef, onChange, clear } = useImagePicker();
 
-  function createComment(formData: FormData) {
-    return axios.post(
-      `https://route-posts.routemisr.com/posts/${postId}/comments`,
-      formData,
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("userToken")}`,
-        },
-      },
-    );
-  }
+ function createComment(formData: FormData) {
+  return api.post(`/posts/${postId}/comments`, formData);
+}
 
   const { isPending, mutate } = useMutation({
     mutationFn: createComment,
     onSuccess: () => {
-      MySwal.fire({
+      mySwal.fire({
         title: "Comment created Successfully",
         icon: "success",
         draggable: true,
@@ -63,7 +55,7 @@ export default function CommentCreation({
       clear();
     },
     onError: (err) => {
-      MySwal.fire({
+      mySwal.fire({
         icon: "error",
         title: "Error",
         text: getErrorMessage(err),

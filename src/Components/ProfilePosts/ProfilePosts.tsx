@@ -6,7 +6,7 @@ import PostsList from "../PostsList/PostsList";
 
 type ProfileTab = Extract<HomeTab, "my-posts" | "saved">;
 
-const TABS: { id: ProfileTab; label: string; icon: IconType }[] = [
+const tabs: { id: ProfileTab; label: string; icon: IconType }[] = [
   { id: "my-posts", label: "My posts", icon: FiFileText },
   { id: "saved", label: "Saved", icon: FiBookmark },
 ];
@@ -24,7 +24,7 @@ export default function ProfilePosts() {
         aria-label="Profile posts"
         className="flex gap-1 rounded-3xl border border-line-soft bg-white p-1.5 shadow-sm"
       >
-        {TABS.map(({ id, label, icon: Icon }) => {
+        {tabs.map(({ id, label, icon: Icon }) => {
           const active = tab === id;
           return (
             <button

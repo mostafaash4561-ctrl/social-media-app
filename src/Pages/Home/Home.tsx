@@ -4,12 +4,12 @@ import FriendSuggestions from "../../Components/FriendSuggestions/FriendSuggesti
 import PostCreation from "../../Components/PostCreation/PostCreation";
 import PostsList from "../../Components/PostsList/PostsList";
 import SidebarNav from "../../Components/SidebarNav/SidebarNav";
-import { HOME_TABS, parseTab } from "../../Logic/homeTabs";
+import { homeTabs, parseTab } from "../../Logic/homeTabs";
 
 export default function Home() {
   const [searchParams] = useSearchParams();
   const tab = parseTab(searchParams.get("tab"));
-  const label = HOME_TABS.find((t) => t.id === tab)?.label;
+  const label = homeTabs.find((t) => t.id === tab)?.label;
 
   return (
     <>

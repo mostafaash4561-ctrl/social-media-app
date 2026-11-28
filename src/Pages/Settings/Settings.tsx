@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import axios from "axios";
 import { useContext, useId, useState } from "react";
 import { Helmet } from "react-helmet";
 import { useForm, type UseFormRegisterReturn } from "react-hook-form";
@@ -10,13 +9,13 @@ import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import { AuthContext } from "../../Context/AuthContext/AuthContext";
 import { getErrorMessage } from "../../Logic/getErrorMessage";
-import { API_URL, authConfig } from "../../Logic/suggestions";
+import api from "../../Logic/api";
 import {
-  ChangePasswordSchema,
+  changePasswordSchema,
   type ChangePasswordSchemaType,
 } from "../../Schemas/auth.schema";
 
-const MySwal = withReactContent(Swal);
+const mySwal = withReactContent(Swal);
 
 function PasswordField({
   label,
@@ -70,25 +69,24 @@ export default function Settings() {
   const { register, handleSubmit, formState, reset } =
     useForm<ChangePasswordSchemaType>({
       defaultValues: { password: "", newPassword: "", rePassword: "" },
-      resolver: zodResolver(ChangePasswordSchema),
+      resolver: zodResolver(changePasswordSchema),
       mode: "onTouched",
     });
   const { errors } = formState;
 
   const { mutate, isPending } = useMutation({
-    mutationFn: (values: ChangePasswordSchemaType) =>
-      axios.patch(
-        `${API_URL}/users/change-password`,
-        { password: values.password, newPassword: values.newPassword },
-        authConfig(),
-      ),
+  mutationFn: (values: ChangePasswordSchemaType) =>
+  api.patch("/users/change-password", {
+    password: values.password,
+    newPassword: values.newPassword,
+  }),
     onSuccess: (res) => {
       const token = res.data?.data?.token;
       if (typeof token === "string" && token) {
         localStorage.setItem("userToken", token);
         setuserLogin(token);
       }
-      MySwal.fire({
+      mySwal.fire({
         title: res.data?.message || "Password changed successfully",
         icon: "success",
         draggable: true,
@@ -96,7 +94,7 @@ export default function Settings() {
       reset();
     },
     onError: (err) => {
-      MySwal.fire({ icon: "error", title: "Error", text: getErrorMessage(err) });
+      mySwal.fire({ icon: "error", title: "Error", text: getErrorMessage(err) });
     },
   });
 

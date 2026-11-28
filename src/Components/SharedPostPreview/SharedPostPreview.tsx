@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { DEFAULT_AVATAR } from "../../Logic/defaults";
+import { defaultAvatar } from "../../Logic/defaults";
 import { formatDate } from "../../Logic/formateDate";
 import type { SharedPost } from "../../Types/Post.type";
 
@@ -25,7 +25,7 @@ export default function SharedPostPreview({
     >
       <div className="flex items-center gap-3 p-4 pb-2">
         <img
-          src={user?.photo || DEFAULT_AVATAR}
+          src={user?.photo || defaultAvatar}
           alt=""
           className="h-10 w-10 shrink-0 rounded-full bg-brand-900 object-cover"
         />

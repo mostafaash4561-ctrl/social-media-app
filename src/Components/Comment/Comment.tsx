@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
 import { useContext, useEffect, useRef, useState } from "react";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { FiEdit2, FiMoreHorizontal, FiTrash2 } from "react-icons/fi";
@@ -16,6 +15,7 @@ import CommentReplies, {
   ReplyForm,
   useCommentReplies,
 } from "../CommentReplies/CommentReplies";
+import api from "../../Logic/api";
 
 export default function Comment({
   comment,
@@ -28,7 +28,7 @@ export default function Comment({
   isReply?: boolean;
   parentId?: string;
 }) {
-  const MySwal = withReactContent(Swal);
+  const mySwal = withReactContent(Swal);
 
   const itemCls =
     "flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-200";
@@ -71,21 +71,14 @@ export default function Comment({
   }
 
   function handleDeleteComment() {
-    return axios.delete(
-      `https://route-posts.routemisr.com/posts/${postId}/comments/${comment._id}`,
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("userToken")}`,
-        },
-      },
-    );
-  }
+  return api.delete(`/posts/${postId}/comments/${comment._id}`);
+}
   const query = useQueryClient();
 
   const { mutate } = useMutation({
     mutationFn: handleDeleteComment,
     onSuccess: () => {
-      MySwal.fire({
+      mySwal.fire({
         title: "Comment deleted successfully",
         icon: "success",
         draggable: true,
@@ -96,7 +89,7 @@ export default function Comment({
       query.invalidateQueries({ queryKey: ["getCommentReplies"] });
     },
     onError: (err) => {
-      MySwal.fire({
+      mySwal.fire({
         icon: "error",
         title: "Error",
         text: getErrorMessage(err),
@@ -109,15 +102,10 @@ export default function Comment({
 
   const { mutate: mutateLike } = useMutation({
     mutationFn: () =>
-      axios.put(
-        `https://route-posts.routemisr.com/posts/${postId}/comments/${comment._id}/like`,
-        null,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("userToken")}`,
-          },
-        },
-      ),
+  api.put(
+    `/posts/${postId}/comments/${comment._id}/like`,
+    null,
+  ),
     onMutate: () => setLikeOverride(!liked),
     onSuccess: () =>
       Promise.all([
@@ -127,7 +115,7 @@ export default function Comment({
         query.invalidateQueries({ queryKey: ["getCommentReplies"] }),
       ]),
     onError: (err) => {
-      MySwal.fire({
+      mySwal.fire({
         icon: "error",
         title: "Error",
         text: getErrorMessage(err),
